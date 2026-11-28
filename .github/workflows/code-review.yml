@@ -1,6 +1,7 @@
 name: Code Review
 
 on:
+    # zizmor: ignore[dangerous-triggers] the only job has no steps of its own, and every review in review.yml is skipped for a pull request from a fork.
     pull_request_target:
         types: [opened, synchronize, ready_for_review, reopened]
     workflow_dispatch:
@@ -13,13 +14,19 @@ permissions: {}
 
 jobs:
     review:
+        # zizmor: ignore[stale-action-refs] solmyrhq/actions has no tags, and this commit is on its main branch.
         uses: solmyrhq/actions/.github/workflows/review.yml@f30abd24979db58ee2c26f75e5a700c34ee09ad7
         permissions:
-            actions: read
-            contents: write
-            id-token: write
-            pull-requests: write
+            actions: read # the Claude review
+            contents: write # the Codex and OpenCode reviews
+            id-token: write # the Claude review
+            pull-requests: write # the Codex and OpenCode reviews
         with:
             pr: ${{ inputs.pr }}
             guide: AGENTS.md
-        secrets: inherit
+        secrets:
+            CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+            OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+            CLIPROXY_API_KEY: ${{ secrets.CLIPROXY_API_KEY }}
+            CLIPROXY_BASE_URL: ${{ secrets.CLIPROXY_BASE_URL }}
+            CODE_REVIEW_TS_OAUTH_SECRET: ${{ secrets.CODE_REVIEW_TS_OAUTH_SECRET }}
