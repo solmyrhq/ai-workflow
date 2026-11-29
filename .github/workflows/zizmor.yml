@@ -1,0 +1,19 @@
+name: zizmor
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions: {}
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    zizmor:
+        # zizmor: ignore[stale-action-refs] solmyrhq/actions has no tags, and this commit is on its main branch.
+        uses: solmyrhq/actions/.github/workflows/zizmor.yml@cd7f53c8698f8f22c74d17d82c3f30558e2d9d6e
+        permissions:
+            contents: read
